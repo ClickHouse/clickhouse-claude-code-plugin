@@ -23,13 +23,11 @@ response = client.query("SELECT 1",
 **Correct (MCP or CLI with pre-configured credentials):**
 
 ```bash
-# MCP: credentials configured once via env vars or OAuth
+# ClickHouse Cloud MCP: authorize with OAuth when prompted.
 claude mcp add --transport http clickhouse-cloud https://mcp.clickhouse.cloud/mcp
 
-# CLI: credentials in a named profile or env vars
-clickhouse client --host abc123.clickhouse.cloud --port 9440 --secure \
-  --user default --password "$CLICKHOUSE_PASSWORD" --format JSON \
-  --query "SELECT 1"
+# CLI: use a connection defined in your ClickHouse client configuration.
+clickhouse client --connection my-clickhouse --format JSON --query "SELECT 1"
 ```
 
 ### Option A: MCP Server (interactive agent workflows)
@@ -54,7 +52,7 @@ pip install mcp-clickhouse
 |----------|---------|-------|
 | `CLICKHOUSE_HOST` | `abc123.clickhouse.cloud` | Hostname |
 | `CLICKHOUSE_USER` | `default` | Database user |
-| `CLICKHOUSE_PASSWORD` | `your-password` | Database password |
+| `CLICKHOUSE_PASSWORD` | `YOUR_CLICKHOUSE_PASSWORD` | Database password |
 | `CLICKHOUSE_SECURE` | `true` | Always `true` for Cloud |
 
 Enable writes: `export CLICKHOUSE_ALLOW_WRITE_ACCESS=true`
@@ -72,7 +70,7 @@ Best for scripting, automation, and queries returning >10K rows. Zero per-call o
 ```bash
 clickhouse client \
   --host abc123.clickhouse.cloud --port 9440 --secure \
-  --user default --password 'your-password' \
+  --user default --ask-password \
   --format JSON \
   --max_execution_time 30 \
   --query "SELECT * FROM events LIMIT 100" 2>&1
@@ -80,12 +78,12 @@ clickhouse client \
 
 ### Option C: HTTP interface (fallback when CLI is unavailable)
 
-If you have credentials but can't install `clickhouse-client` (lambda, sandbox, web-based agent), use the HTTP interface directly:
+If you have credentials but can't install `clickhouse-client` (lambda, sandbox, web-based agent), use the HTTP interface directly. `YOUR_CLICKHOUSE_PASSWORD` is an example placeholder.
 
 ```bash
 curl -s "https://abc123.clickhouse.cloud:8443/" \
   -H "X-ClickHouse-User: default" \
-  -H "X-ClickHouse-Key: your-password" \
+  -H "X-ClickHouse-Key: YOUR_CLICKHOUSE_PASSWORD" \
   --data-binary "SELECT name, engine FROM system.tables WHERE database = 'default' FORMAT JSON"
 ```
 
