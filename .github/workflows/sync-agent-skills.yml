@@ -26,7 +26,7 @@ jobs:
           source_dir=$(mktemp -d "$RUNNER_TEMP/agent-skills.XXXXXX")
           trap 'rm -rf -- "$source_dir"' EXIT
           git clone --depth 1 https://github.com/ClickHouse/agent-skills.git "$source_dir"
-          rsync -a --delete --exclude README.md \
+          rsync -a --checksum --delete --exclude README.md \
             "$source_dir/skills/clickhouse-best-practices/" \
             skills/clickhouse-best-practices/
 
