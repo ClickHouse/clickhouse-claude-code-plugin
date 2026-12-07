@@ -9,7 +9,7 @@ tags: [agent, mcp, cli, connectivity, setup]
 
 **Impact: HIGH**
 
-Two connection methods, each with a clear use case. Pick one based on your environment.
+Choose a connection method based on your deployment and whether the workflow is interactive.
 
 **Incorrect (prompting for credentials every time):**
 
@@ -20,14 +20,16 @@ response = client.query("SELECT 1",
     host="???", user="???", password="???")  # fragile, unsecured
 ```
 
-**Correct (MCP or CLI with pre-configured credentials):**
+**Correct (authenticate through the MCP client or ClickHouse client):**
 
 ```bash
 # ClickHouse Cloud MCP: authorize with OAuth when prompted.
 claude mcp add --transport http clickhouse-cloud https://mcp.clickhouse.cloud/mcp
 
-# CLI: use a connection defined in your ClickHouse client configuration.
-clickhouse client --connection my-clickhouse --format JSON --query "SELECT 1"
+# CLI: connect directly and enter the password at the client's prompt.
+clickhouse client --host abc123.clickhouse.cloud --port 9440 --secure \
+  --user default --ask-password --format JSON \
+  --query "SELECT 1"
 ```
 
 ### Option A: MCP Server (interactive agent workflows)
@@ -42,7 +44,9 @@ claude mcp add --transport http clickhouse-cloud https://mcp.clickhouse.cloud/mc
 
 Uses OAuth. Read-only. No env vars needed.
 
-**Self-hosted MCP (any ClickHouse deployment):**
+**Open-source MCP server (self-hosted `mcp-clickhouse`):**
+
+Run this server with self-managed ClickHouse or ClickHouse Cloud. Set the [database connection variables](https://github.com/ClickHouse/mcp-clickhouse#environment-variables) in the MCP server process environment.
 
 ```bash
 pip install mcp-clickhouse
@@ -66,6 +70,8 @@ Enable writes: `export CLICKHOUSE_ALLOW_WRITE_ACCESS=true`
 ### Option B: clickhouse-client (batch operations, large results)
 
 Best for scripting, automation, and queries returning >10K rows. Zero per-call overhead.
+
+For unattended jobs, use a connection defined in the ClickHouse client configuration and select it with `--connection`. For an interactive query, use the client's password prompt.
 
 ```bash
 clickhouse client \

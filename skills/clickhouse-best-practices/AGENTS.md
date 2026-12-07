@@ -2028,7 +2028,7 @@ Reference: [https://clickhouse.com/docs/operations/settings/query-complexity](ht
 
 **Impact: HIGH (Proper connection setup eliminates credential-prompting friction and enables structured access)**
 
-Two connection methods, each with a clear use case. Pick one based on your environment.
+Choose a connection method based on your deployment and whether the workflow is interactive.
 
 **Incorrect: prompting for credentials every time**
 
@@ -2039,14 +2039,16 @@ response = client.query("SELECT 1",
     host="???", user="???", password="???")  # fragile, unsecured
 ```
 
-**Correct: MCP or CLI with pre-configured credentials**
+**Correct: authenticate through the MCP client or ClickHouse client**
 
 ```bash
 # ClickHouse Cloud MCP: authorize with OAuth when prompted.
 claude mcp add --transport http clickhouse-cloud https://mcp.clickhouse.cloud/mcp
 
-# CLI: use a connection defined in your ClickHouse client configuration.
-clickhouse client --connection my-clickhouse --format JSON --query "SELECT 1"
+# CLI: connect directly and enter the password at the client's prompt.
+clickhouse client --host abc123.clickhouse.cloud --port 9440 --secure \
+  --user default --ask-password --format JSON \
+  --query "SELECT 1"
 ```
 
 Best for schema discovery, iterative analysis, and multi-step conversations.
@@ -2059,7 +2061,9 @@ claude mcp add --transport http clickhouse-cloud https://mcp.clickhouse.cloud/mc
 
 Uses OAuth. Read-only. No env vars needed.
 
-**Self-hosted MCP (any ClickHouse deployment):**
+**Open-source MCP server (self-hosted `mcp-clickhouse`):**
+
+Run this server with self-managed ClickHouse or ClickHouse Cloud. Set the [database connection variables](https://github.com/ClickHouse/mcp-clickhouse#environment-variables) in the MCP server process environment.
 
 ```bash
 pip install mcp-clickhouse
@@ -2095,6 +2099,8 @@ curl -s "https://abc123.clickhouse.cloud:8443/" \
 **ClickHouse Cloud note:** Services can be idle/sleeping. The first query after inactivity may take 10-20 seconds while the service wakes up. A timeout or `503` on first connection is expected — retry once before treating it as an error.
 
 Best for scripting, automation, and queries returning >10K rows. Zero per-call overhead.
+
+For unattended jobs, use a connection defined in the ClickHouse client configuration and select it with `--connection`. For an interactive query, use the client's password prompt.
 
 If you have credentials but can't install `clickhouse-client` (lambda, sandbox, web-based agent), use the HTTP interface directly. `YOUR_CLICKHOUSE_PASSWORD` is an example placeholder.
 
