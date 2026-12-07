@@ -26,15 +26,32 @@ jobs:
           source_dir=$(mktemp -d "$RUNNER_TEMP/agent-skills.XXXXXX")
           trap 'rm -rf -- "$source_dir"' EXIT
           git clone --depth 1 https://github.com/ClickHouse/agent-skills.git "$source_dir"
+
+          # Carry the Claude-only examples forward from the last synced upstream revision of these files.
+          skill_dir=skills/clickhouse-best-practices
+          sync_base=.github/agent-skills-sync-base
+          git -C "$source_dir" fetch --depth 1 origin "$(cat "$sync_base")"
+          for file in rules/agent-connect-mcp.md AGENTS.md; do
+            git -C "$source_dir" show "FETCH_HEAD:$skill_dir/$file" > "$source_dir/base.md"
+            if ! git merge-file --stdout "$skill_dir/$file" "$source_dir/base.md" \
+              "$source_dir/$skill_dir/$file" > "$source_dir/merged.md"; then
+              echo "::error file=$skill_dir/$file::Resolve the conflict with the Claude-only connection examples before syncing."
+              exit 1
+            fi
+            mv "$source_dir/merged.md" "$source_dir/$skill_dir/$file"
+          done
+
           rsync -a --delete --exclude README.md \
-            "$source_dir/skills/clickhouse-best-practices/" \
-            skills/clickhouse-best-practices/
+            "$source_dir/$skill_dir/" "$skill_dir/"
+          if ! git -C "$source_dir" diff --quiet FETCH_HEAD HEAD -- "$skill_dir/rules/agent-connect-mcp.md" "$skill_dir/AGENTS.md"; then
+            git -C "$source_dir" rev-parse HEAD > "$sync_base"
+          fi
 
       - name: Check for changes
         id: diff
         run: |
-          git add -A -- skills/clickhouse-best-practices/
-          if git diff --cached --quiet -- skills/clickhouse-best-practices/; then
+          git add -A -- skills/clickhouse-best-practices/ .github/agent-skills-sync-base
+          if git diff --cached --quiet -- skills/clickhouse-best-practices/ .github/agent-skills-sync-base; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
