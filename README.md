@@ -26,7 +26,7 @@ See [`skills/clickhouse-best-practices/`](./skills/clickhouse-best-practices/) f
 
 ## Keeping skills up to date
 
-Best practice rules are sourced from [ClickHouse/agent-skills](https://github.com/ClickHouse/agent-skills) and kept in sync via a weekly GitHub Action that pushes upstream changes directly to `main`. The source is tracked as a git submodule at `submodules/agent-skills`.
+Best practice rules are sourced from [ClickHouse/agent-skills](https://github.com/ClickHouse/agent-skills). A weekly GitHub Action copies the best-practices skill into this repository and pushes updates directly to `main`. The plugin ships those checked-in files.
 
 ## License
 
