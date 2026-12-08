@@ -9,7 +9,7 @@ tags: [agent, mcp, cli, connectivity, setup]
 
 **Impact: HIGH**
 
-Two connection methods, each with a clear use case. Pick one based on your environment.
+Choose a connection method based on your deployment and whether the workflow is interactive.
 
 **Incorrect (prompting for credentials every time):**
 
@@ -20,15 +20,15 @@ response = client.query("SELECT 1",
     host="???", user="???", password="???")  # fragile, unsecured
 ```
 
-**Correct (MCP or CLI with pre-configured credentials):**
+**Correct (authenticate through the MCP client or ClickHouse client):**
 
 ```bash
-# MCP: credentials configured once via env vars or OAuth
+# ClickHouse Cloud MCP: authorize with OAuth when prompted.
 claude mcp add --transport http clickhouse-cloud https://mcp.clickhouse.cloud/mcp
 
-# CLI: credentials in a named profile or env vars
+# CLI: connect directly and enter the password at the client's prompt.
 clickhouse client --host abc123.clickhouse.cloud --port 9440 --secure \
-  --user default --password "$CLICKHOUSE_PASSWORD" --format JSON \
+  --user default --ask-password --format JSON \
   --query "SELECT 1"
 ```
 
@@ -44,7 +44,9 @@ claude mcp add --transport http clickhouse-cloud https://mcp.clickhouse.cloud/mc
 
 Uses OAuth. Read-only. No env vars needed.
 
-**Self-hosted MCP (any ClickHouse deployment):**
+**Open-source MCP server (self-hosted `mcp-clickhouse`):**
+
+Run this server with self-managed ClickHouse or ClickHouse Cloud. Set the [database connection variables](https://github.com/ClickHouse/mcp-clickhouse#environment-variables) in the MCP server process environment. Set `CLICKHOUSE_PORT` to the database's HTTP port, typically 8123 for HTTP or 8443 for HTTPS.
 
 ```bash
 pip install mcp-clickhouse
@@ -54,7 +56,7 @@ pip install mcp-clickhouse
 |----------|---------|-------|
 | `CLICKHOUSE_HOST` | `abc123.clickhouse.cloud` | Hostname |
 | `CLICKHOUSE_USER` | `default` | Database user |
-| `CLICKHOUSE_PASSWORD` | `your-password` | Database password |
+| `CLICKHOUSE_PASSWORD` | `YOUR_CLICKHOUSE_PASSWORD` | Database password |
 | `CLICKHOUSE_SECURE` | `true` | Always `true` for Cloud |
 
 Enable writes: `export CLICKHOUSE_ALLOW_WRITE_ACCESS=true`
@@ -69,10 +71,12 @@ Enable writes: `export CLICKHOUSE_ALLOW_WRITE_ACCESS=true`
 
 Best for scripting, automation, and queries returning >10K rows. Zero per-call overhead.
 
+For unattended jobs, use a connection defined in the ClickHouse client configuration and select it with `--connection`. For an interactive query, use the client's password prompt.
+
 ```bash
 clickhouse client \
   --host abc123.clickhouse.cloud --port 9440 --secure \
-  --user default --password 'your-password' \
+  --user default --ask-password \
   --format JSON \
   --max_execution_time 30 \
   --query "SELECT * FROM events LIMIT 100" 2>&1
@@ -80,12 +84,12 @@ clickhouse client \
 
 ### Option C: HTTP interface (fallback when CLI is unavailable)
 
-If you have credentials but can't install `clickhouse-client` (lambda, sandbox, web-based agent), use the HTTP interface directly:
+If you have credentials but can't install `clickhouse-client` (lambda, sandbox, web-based agent), use the HTTP interface directly. `YOUR_CLICKHOUSE_PASSWORD` is an example placeholder.
 
 ```bash
 curl -s "https://abc123.clickhouse.cloud:8443/" \
   -H "X-ClickHouse-User: default" \
-  -H "X-ClickHouse-Key: your-password" \
+  -H "X-ClickHouse-Key: YOUR_CLICKHOUSE_PASSWORD" \
   --data-binary "SELECT name, engine FROM system.tables WHERE database = 'default' FORMAT JSON"
 ```
 
