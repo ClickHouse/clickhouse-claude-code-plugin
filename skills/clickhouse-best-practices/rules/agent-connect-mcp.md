@@ -46,7 +46,7 @@ Uses OAuth. Read-only. No env vars needed.
 
 **Open-source MCP server (self-hosted `mcp-clickhouse`):**
 
-Run this server with self-managed ClickHouse or ClickHouse Cloud. Set the [database connection variables](https://github.com/ClickHouse/mcp-clickhouse#environment-variables) in the MCP server process environment.
+Run this server with self-managed ClickHouse or ClickHouse Cloud. Set the [database connection variables](https://github.com/ClickHouse/mcp-clickhouse#environment-variables) in the MCP server process environment. Set `CLICKHOUSE_PORT` to the database's HTTP port, typically 8123 for HTTP or 8443 for HTTPS.
 
 ```bash
 pip install mcp-clickhouse
