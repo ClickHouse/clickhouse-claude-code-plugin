@@ -4,18 +4,7 @@ Agent skill providing comprehensive ClickHouse guidance for schema design, query
 
 ## Installation
 
-This skill is included as part of the [ClickHouse Claude Code plugin](https://github.com/ClickHouse/clickhouse-claude-code-plugin). Install the plugin to get this skill automatically (pending marketplace approval):
-
-```bash
-claude plugin install clickhouse@claude-plugins-official
-```
-
-Or clone the repo and load it directly:
-
-```bash
-git clone --recursive https://github.com/ClickHouse/clickhouse-claude-code-plugin
-claude --plugin-dir ./clickhouse-claude-code-plugin
-```
+This skill is included in the ClickHouse Claude Code plugin. Follow the [plugin installation instructions](../../README.md#installation) to get it.
 
 ## What's Included
 
