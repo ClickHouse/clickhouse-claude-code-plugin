@@ -20,12 +20,9 @@ response = client.query("SELECT 1",
     host="???", user="???", password="???")  # fragile, unsecured
 ```
 
-**Correct (authenticate through the MCP client or ClickHouse client):**
+**Correct (authenticate through the ClickHouse client):**
 
 ```bash
-# ClickHouse Cloud MCP: authorize with OAuth when prompted.
-claude mcp add --transport http clickhouse-cloud https://mcp.clickhouse.cloud/mcp
-
 # CLI: connect directly and enter the password at the client's prompt.
 clickhouse client --host abc123.clickhouse.cloud --port 9440 --secure \
   --user default --ask-password --format JSON \
@@ -36,21 +33,13 @@ clickhouse client --host abc123.clickhouse.cloud --port 9440 --secure \
 
 Best for schema discovery, iterative analysis, and multi-step conversations.
 
-**ClickHouse Cloud — zero-install hosted MCP:**
+**Bundled ClickHouse Cloud MCP:**
 
-```bash
-claude mcp add --transport http clickhouse-cloud https://mcp.clickhouse.cloud/mcp
-```
-
-Uses OAuth. Read-only. No env vars needed.
+In Claude Code, open `/mcp`, select the ClickHouse server supplied by this plugin, and follow the OAuth prompts. The hosted server provides read-only access to ClickHouse Cloud.
 
 **Open-source MCP server (self-hosted `mcp-clickhouse`):**
 
-Run this server with self-managed ClickHouse or ClickHouse Cloud. Set the [database connection variables](https://github.com/ClickHouse/mcp-clickhouse#environment-variables) in the MCP server process environment. Set `CLICKHOUSE_PORT` to the database's HTTP port, typically 8123 for HTTP or 8443 for HTTPS.
-
-```bash
-pip install mcp-clickhouse
-```
+The separate open-source server supports self-managed ClickHouse and ClickHouse Cloud. Its [installation and configuration guide](https://github.com/ClickHouse/mcp-clickhouse#configuration) covers setup and database connection variables. The server uses the database HTTP port, typically 8123 for HTTP or 8443 for HTTPS.
 
 | Variable | Example | Notes |
 |----------|---------|-------|
@@ -59,7 +48,7 @@ pip install mcp-clickhouse
 | `CLICKHOUSE_PASSWORD` | `YOUR_CLICKHOUSE_PASSWORD` | Database password |
 | `CLICKHOUSE_SECURE` | `true` | Always `true` for Cloud |
 
-Enable writes: `export CLICKHOUSE_ALLOW_WRITE_ACCESS=true`
+The OSS configuration guide documents `CLICKHOUSE_ALLOW_WRITE_ACCESS` for deployments that require write access.
 
 **Limitations:**
 - MCP has ~200-500ms overhead per call. For large result sets or batch operations, use CLI.
