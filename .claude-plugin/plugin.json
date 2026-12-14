@@ -7,6 +7,7 @@
     "email": "ai@clickhouse.com"
   },
   "homepage": "https://clickhouse.com",
+  "privacyPolicyUrl": "https://clickhouse.com/legal/privacy-policy",
   "repository": "https://github.com/ClickHouse/clickhouse-claude-code-plugin",
   "license": "Apache-2.0",
   "keywords": ["database", "clickhouse", "skills", "mcp", "analytics"]
